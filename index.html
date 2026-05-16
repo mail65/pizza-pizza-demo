@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Pizza – App Demo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #111;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    padding: 20px;
+  }
+
+  .demo-label {
+    color: rgba(255,255,255,0.4);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* PHONE FRAME */
+  .phone {
+    width: 375px;
+    height: 780px;
+    background: #000;
+    border-radius: 48px;
+    border: 10px solid #2a2a2a;
+    box-shadow:
+      0 0 0 1px #3a3a3a,
+      0 40px 80px rgba(0,0,0,0.8),
+      inset 0 0 0 1px #1a1a1a;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Notch */
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #000;
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+  }
+
+  .screen.active { display: flex; }
+
+  /* ── SCREEN 1: MENU ── */
+  #s1 {
+    background: #0a0a0a;
+  }
+
+  .menu-header {
+    background: linear-gradient(180deg, #1a0a00 0%, #0a0a0a 100%);
+    padding: 50px 20px 20px;
+  }
+
+  .menu-header .greeting {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  .menu-header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    margin-top: 2px;
+  }
+
+  .menu-header h1 span { color: #FF6B35; }
+
+  .eta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,107,53,0.15);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    margin-top: 10px;
+  }
+
+  .eta-pill .dot {
+    width: 7px; height: 7px;
+    background: #FF6B35;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  .eta-pill span { font-size: 12px; color: #FF6B35; font-weight: 600; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 16px 20px 10px;
+  }
+
+  .pizza-featured {
+    margin: 0 20px;
+    background: linear-gradient(135deg, #1a0a00, #2d1500);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pizza-featured::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(255,107,53,0.2), transparent);
+    border-radius: 50%;
+  }
+
+  .featured-badge {
+    background: #FF6B35;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .pizza-featured h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .pizza-featured .desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .pizza-emoji-big {
+    font-size: 64px;
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    filter: drop-shadow(0 4px 12px rgba(255,107,53,0.4));
+  }
+
+  .price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .price { font-size: 20px; font-weight: 900; color: white; }
+  .price span { font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 400; }
+
+  .btn-order {
+    background: linear-gradient(135deg, #FF6B35, #FF8C42);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.4);
+  }
+
+  .btn-order:active { transform: scale(0.96); }
+
+  .pizza-list {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    flex: 1;
+    padding-bottom: 20px;
+  }
+
+  .pizza-item {
+    background: #151515;
+    border: 1px solid #222;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pizza-item .pi-emoji { font-size: 36px; }
+  .pizza-item .pi-info { flex: 1; }
+  .pizza-item .pi-name { font-size: 14px; font-weight: 700; color: white; }
+  .pizza-item .pi-desc { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .pizza-item .pi-price { font-size: 15px; font-weight: 800; color: #FF6B35; }
+
+  /* ── SCREEN 2: SEARCHING ── */
+  #s2 {
+    background: #0a0a0a;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 30px;
+  }
+
+  .search-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,107,53,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 0 auto 30px;
+  }
+
+  .search-ring::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: #FF6B35;
+    animation: spin 1s linear infinite;
+  }
+
+  .search-ring::after {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: rgba(255,107,53,0.3);
+    animation: spin 1.5s linear infinite reverse;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .search-emoji { font-size: 48px; }
+  .search-title { font-size: 22px; font-weight: 800; color: white; margin-bottom: 8px; }
+  .search-sub { font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.6; }
+
+  .search-dots { margin-top: 30px; display: flex; gap: 8px; justify-content: center; }
+  .search-dot {
+    width: 8px; height: 8px; background: #FF6B35; border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .search-dot:nth-child(2) { animation-delay: 0.2s; }
+  .search-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* ── SCREEN 3: TRACKING ── */
+  #s3 {
+    background: #0a0a0a;
+    flex-direction: column;
+  }
+
+  .track-header {
+    background: linear-gradient(180deg, #1a0a00 0%, #0a0a0a 100%);
+    padding: 50px 20px 20px;
+  }
+
+  .track-header .back { font-size: 13px; color: #FF6B35; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
+  .track-header h2 { font-size: 20px; font-weight: 800; color: white; }
+  .track-header .order-id { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+  /* MAP AREA */
+  .map-area {
+    height: 200px;
+    background: #111;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .map-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(20,20,20,0.8), rgba(10,10,10,0.9)),
+      repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(255,255,255,0.02) 30px, rgba(255,255,255,0.02) 31px),
+      repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(255,255,255,0.02) 30px, rgba(255,255,255,0.02) 31px);
+  }
+
+  /* Streets */
+  .street {
+    position: absolute;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .st-h1 { top: 40%; left: 0; right: 0; height: 14px; }
+  .st-h2 { top: 70%; left: 0; right: 0; height: 8px; }
+  .st-v1 { left: 30%; top: 0; bottom: 0; width: 14px; }
+  .st-v2 { left: 65%; top: 0; bottom: 0; width: 8px; }
+
+  .driver-dot {
+    position: absolute;
+    width: 32px; height: 32px;
+    background: #FF6B35;
+    border-radius: 50%;
+    border: 3px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 0 20px rgba(255,107,53,0.6);
+    transition: left 0.5s ease, top 0.5s ease;
+    z-index: 10;
+  }
+
+  .driver-dot::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,107,53,0.3);
+    animation: ripple 2s infinite;
+  }
+
+  @keyframes ripple {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  .home-dot {
+    position: absolute;
+    right: 40px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    z-index: 10;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));
+  }
+
+  .distance-line {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(90deg, #FF6B35, transparent);
+    top: 50%; z-index: 5;
+    transform: translateY(-50%);
+    transition: width 0.5s ease, left 0.5s ease;
+  }
+
+  /* TRACK BODY */
+  .track-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+  }
+
+  /* Driver card */
+  .driver-card {
+    background: #151515;
+    border: 1px solid #222;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .driver-avatar {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #FF6B35, #FF8C42);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .driver-info h4 { font-size: 14px; font-weight: 700; color: white; }
+  .driver-info .stars { font-size: 11px; color: #FFD700; margin-top: 2px; }
+  .driver-info .distance { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  .driver-eta {
+    margin-left: auto;
+    text-align: center;
+  }
+
+  .driver-eta .eta-min { font-size: 26px; font-weight: 900; color: #FF6B35; line-height: 1; }
+  .driver-eta .eta-label { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  /* STEPS */
+  .steps-container { display: flex; flex-direction: column; gap: 0; }
+
+  .step-item {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 16px;
+  }
+
+  .step-item:last-child { padding-bottom: 0; }
+
+  .step-item::before {
+    content: '';
+    position: absolute;
+    left: 19px; top: 38px;
+    bottom: 0; width: 2px;
+    background: linear-gradient(180deg, rgba(255,107,53,0.3), transparent);
+  }
+
+  .step-item:last-child::before { display: none; }
+
+  .step-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-icon.done { background: rgba(39,174,96,0.2); border: 2px solid #27AE60; }
+  .step-icon.active { background: rgba(255,107,53,0.2); border: 2px solid #FF6B35; animation: glow 2s infinite; }
+  .step-icon.pending { background: #151515; border: 2px solid #333; }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(255,107,53,0); }
+  }
+
+  .step-content { flex: 1; padding-top: 8px; }
+  .step-content h4 { font-size: 13px; font-weight: 700; color: white; margin-bottom: 2px; }
+  .step-content p { font-size: 11px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+
+  .step-time {
+    text-align: right;
+    padding-top: 8px;
+  }
+
+  .step-time .t-big { font-size: 18px; font-weight: 900; color: #FF6B35; line-height: 1; }
+  .step-time .t-label { font-size: 10px; color: rgba(255,255,255,0.3); }
+  .step-time .t-done { font-size: 12px; color: #27AE60; font-weight: 700; }
+
+  /* OVEN TEMP */
+  .oven-bar {
+    background: #151515;
+    border: 1px solid #222;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .oven-bar .oven-label { font-size: 12px; color: rgba(255,255,255,0.5); flex: 1; }
+  .oven-bar .oven-temp { font-size: 15px; font-weight: 800; color: #FF6B35; }
+
+  .temp-progress {
+    flex: 1;
+    height: 6px;
+    background: #222;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .temp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B35, #FFD700);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 3s ease;
+  }
+
+  /* ── SCREEN 4: READY ── */
+  #s4 {
+    background: #0a0a0a;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 30px;
+  }
+
+  .ready-emoji {
+    font-size: 80px;
+    margin-bottom: 20px;
+    animation: bounceIn 0.6s cubic-bezier(0.68,-0.55,0.265,1.55);
+    display: block;
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  .ready-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .ready-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+    margin-bottom: 30px;
+  }
+
+  .ready-card {
+    background: linear-gradient(135deg, #1a0a00, #2d1500);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .ready-card .rc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+
+  .rc-label { color: rgba(255,255,255,0.4); }
+  .rc-val { color: white; font-weight: 700; }
+  .rc-val.green { color: #27AE60; }
+
+  .btn-rate {
+    background: #151515;
+    border: 1px solid #333;
+    color: white;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .btn-order-again {
+    background: linear-gradient(135deg, #FF6B35, #FF8C42);
+    border: none;
+    color: white;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.4);
+  }
+
+  .confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: fall 3s linear forwards;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(800px) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-label">🍕 Pizza Pizza · App Demo · MVP</div>
+
+<div class="phone">
+
+  <!-- ══ SCREEN 1: MENU ══ -->
+  <div class="screen active" id="s1">
+    <div class="menu-header">
+      <div class="greeting">👋 Guten Abend</div>
+      <h1>PIZZA <span>PIZZA</span></h1>
+      <div class="eta-pill">
+        <div class="dot"></div>
+        <span>3 Fahrer in deiner Nähe · Ø 8 Min</span>
+      </div>
+    </div>
+
+    <div class="section-title">⭐ Empfohlen</div>
+
+    <div style="padding: 0 20px; margin-bottom: 14px;">
+      <div class="pizza-featured">
+        <div class="featured-badge">BESTSELLER</div>
+        <h2>Thunfisch</h2>
+        <div class="desc">Thunfisch · Zwiebeln · Oliven<br>Frischer Teig · 430°C Gasbackofen</div>
+        <div class="pizza-emoji-big">🍕</div>
+        <div class="price-row">
+          <div class="price">€13,90 <span>/ Ø 28cm</span></div>
+          <button class="btn-order" onclick="startOrder()">
+            Bestellen →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Weitere Pizzen</div>
+
+    <div class="pizza-list">
+      <div class="pizza-item">
+        <div class="pi-emoji">🍕</div>
+        <div class="pi-info">
+          <div class="pi-name">Margherita</div>
+          <div class="pi-desc">Tomate · Mozzarella · Basilikum</div>
+        </div>
+        <div class="pi-price">€11,90</div>
+      </div>
+      <div class="pizza-item">
+        <div class="pi-emoji">🥩</div>
+        <div class="pi-info">
+          <div class="pi-name">Salami</div>
+          <div class="pi-desc">Salami · Tomate · Mozzarella</div>
+        </div>
+        <div class="pi-price">€12,90</div>
+      </div>
+      <div class="pizza-item">
+        <div class="pi-emoji">🍄</div>
+        <div class="pi-info">
+          <div class="pi-name">Funghi</div>
+          <div class="pi-desc">Champignons · Knoblauch · Rucola</div>
+        </div>
+        <div class="pi-price">€12,90</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 2: SEARCHING ══ -->
+  <div class="screen" id="s2">
+    <div class="search-ring">
+      <div class="search-emoji">🛵</div>
+    </div>
+    <div class="search-title">Fahrer wird gesucht…</div>
+    <div class="search-sub">Wir suchen den nächsten freien<br>Fahrer mit Gasbackofen für dich.</div>
+    <div class="search-dots">
+      <div class="search-dot"></div>
+      <div class="search-dot"></div>
+      <div class="search-dot"></div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 3: TRACKING ══ -->
+  <div class="screen" id="s3">
+    <div class="track-header">
+      <h2>Deine Pizza kommt! 🔥</h2>
+      <div class="order-id">Bestellung #PP-2847 · Pizza Thunfisch</div>
+    </div>
+
+    <!-- MAP -->
+    <div class="map-area">
+      <div class="map-bg"></div>
+      <div class="street st-h1"></div>
+      <div class="street st-h2"></div>
+      <div class="street st-v1"></div>
+      <div class="street st-v2"></div>
+      <div class="driver-dot" id="driverDot">🛵</div>
+      <div class="home-dot">🏠</div>
+      <div class="distance-line" id="distLine"></div>
+    </div>
+
+    <div class="track-body">
+      <!-- Driver card -->
+      <div class="driver-card">
+        <div class="driver-avatar">👨‍🍳</div>
+        <div class="driver-info">
+          <h4>Marco R.</h4>
+          <div class="stars">⭐ 4.9 · 312 Lieferungen</div>
+          <div class="distance" id="driverDist">1,2 km entfernt</div>
+        </div>
+        <div class="driver-eta">
+          <div class="eta-min" id="etaMin">8</div>
+          <div class="eta-label">Minuten</div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="steps-container">
+        <div class="step-item">
+          <div class="step-icon done" id="step1icon">✅</div>
+          <div class="step-content">
+            <h4>Bestellung bestätigt</h4>
+            <p>Pizza Thunfisch · €13,90</p>
+          </div>
+          <div class="step-time"><div class="t-done">✓ Jetzt</div></div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-icon active" id="step2icon">🛵</div>
+          <div class="step-content">
+            <h4>Fahrer unterwegs</h4>
+            <p id="step2desc">Marco fährt zu dir · Ofen heizt vor</p>
+          </div>
+          <div class="step-time">
+            <div class="t-big" id="step2time">6</div>
+            <div class="t-label">Min</div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-icon pending" id="step3icon">🔥</div>
+          <div class="step-content">
+            <h4>Pizza wird gebacken</h4>
+            <p id="step3desc">430°C · ca. 90 Sekunden</p>
+          </div>
+          <div class="step-time">
+            <div class="t-big" id="step3time">90</div>
+            <div class="t-label" id="step3label">Sek</div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-icon pending" id="step4icon">🏠</div>
+          <div class="step-content">
+            <h4>Pizza fertig!</h4>
+            <p>Direkt von der Tür abholen</p>
+          </div>
+          <div class="step-time">
+            <div class="t-big" id="step4time">–</div>
+            <div class="t-label" id="step4label"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Oven temp -->
+      <div class="oven-bar">
+        <span>🌡️</span>
+        <div class="oven-label">Ofentemperatur</div>
+        <div class="temp-progress">
+          <div class="temp-fill" id="tempFill"></div>
+        </div>
+        <div class="oven-temp" id="ovenTemp">120°C</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 4: READY ══ -->
+  <div class="screen" id="s4">
+    <div class="confetti" id="confetti"></div>
+    <span class="ready-emoji">🍕</span>
+    <div class="ready-title">Deine Pizza ist da!</div>
+    <div class="ready-sub">Marco steht vor deiner Tür.<br>Frisch aus dem 430°C Gasbackofen! 🔥</div>
+
+    <div class="ready-card">
+      <div class="rc-row">
+        <div class="rc-label">Pizza</div>
+        <div class="rc-val">Thunfisch Ø 28cm</div>
+      </div>
+      <div class="rc-row">
+        <div class="rc-label">Temperatur bei Lieferung</div>
+        <div class="rc-val green">🔥 Direkt aus dem Ofen</div>
+      </div>
+      <div class="rc-row">
+        <div class="rc-label">Backzeit</div>
+        <div class="rc-val">90 Sekunden · 430°C</div>
+      </div>
+      <div class="rc-row">
+        <div class="rc-label">Gesamtdauer</div>
+        <div class="rc-val green">✅ 8 Minuten</div>
+      </div>
+      <div class="rc-row">
+        <div class="rc-label">Fahrer</div>
+        <div class="rc-val">Marco R. ⭐ 4.9</div>
+      </div>
+      <div class="rc-row">
+        <div class="rc-label">Betrag</div>
+        <div class="rc-val">€13,90</div>
+      </div>
+    </div>
+
+    <button class="btn-rate" onclick="rateOrder()">⭐ Marco bewerten</button>
+    <button class="btn-order-again" onclick="restart()">🍕 Nochmal bestellen</button>
+  </div>
+
+</div>
+
+<script>
+let driverX = 8;
+let driverY = 40;
+let etaSeconds = 0;
+let phase = 0;
+let timer = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  el.classList.add('active');
+}
+
+function startOrder() {
+  showScreen('s2');
+  setTimeout(() => {
+    showScreen('s3');
+    startTracking();
+  }, 2500);
+}
+
+function startTracking() {
+  // Init driver position
+  driverX = 8;
+  driverY = 55;
+  updateDriverPos();
+
+  // Start temp
+  setTimeout(() => {
+    document.getElementById('tempFill').style.width = '85%';
+    animateTemp(120, 430, 8000);
+  }, 500);
+
+  // ETA countdown: 8 min total = phase 1 (driving: 6 min) + phase 2 (baking: 90s)
+  etaSeconds = 8 * 60; // 8 minutes total
+  let drivingSeconds = 6 * 60;
+  let bakingSeconds = 90;
+
+  let elapsed = 0;
+
+  timer = setInterval(() => {
+    elapsed++;
+    etaSeconds = Math.max(0, 8 * 60 - elapsed);
+
+    const totalMin = Math.ceil(etaSeconds / 60);
+    document.getElementById('etaMin').textContent = totalMin || '< 1';
+
+    if (elapsed <= drivingSeconds) {
+      // PHASE: DRIVING
+      const drivingLeft = drivingSeconds - elapsed;
+      document.getElementById('step2time').textContent = Math.ceil(drivingLeft / 60);
+
+      // Move driver
+      const progress = elapsed / drivingSeconds;
+      driverX = 8 + progress * 52;
+      driverY = 55 - progress * 15;
+      updateDriverPos();
+
+      // Update distance
+      const km = Math.max(0, 1.2 - progress * 1.2).toFixed(1);
+      document.getElementById('driverDist').textContent = km > 0 ? `${km} km entfernt` : 'Angekommen!';
+
+    } else if (elapsed <= drivingSeconds + bakingSeconds) {
+      // PHASE: BAKING
+      if (phase < 1) {
+        phase = 1;
+        // Driver arrived
+        document.getElementById('step2icon').className = 'step-icon done';
+        document.getElementById('step2icon').textContent = '✅';
+        document.getElementById('step2time').textContent = '';
+        document.getElementById('step3icon').className = 'step-icon active';
+        document.getElementById('step3desc').textContent = '🔥 Marco backt deine Pizza…';
+        document.getElementById('driverDist').textContent = 'Vor deiner Tür';
+        driverX = 60; driverY = 40;
+        updateDriverPos();
+      }
+      const bakingLeft = drivingSeconds + bakingSeconds - elapsed;
+      document.getElementById('step3time').textContent = Math.ceil(bakingLeft);
+
+    } else {
+      // DONE
+      clearInterval(timer);
+      showReady();
+    }
+  }, 200); // 5× speed for demo
+}
+
+function animateTemp(from, to, duration) {
+  const start = Date.now();
+  const interval = setInterval(() => {
+    const progress = Math.min((Date.now() - start) / duration, 1);
+    const current = Math.round(from + (to - from) * progress);
+    document.getElementById('ovenTemp').textContent = current + '°C';
+    if (progress >= 1) clearInterval(interval);
+  }, 100);
+}
+
+function updateDriverPos() {
+  const dot = document.getElementById('driverDot');
+  const map = document.querySelector('.map-area');
+  const mw = map.offsetWidth;
+  const mh = map.offsetHeight;
+  dot.style.left = (driverX / 100 * mw - 16) + 'px';
+  dot.style.top = (driverY / 100 * mh - 16) + 'px';
+}
+
+function showReady() {
+  showScreen('s4');
+  // Confetti
+  const c = document.getElementById('confetti');
+  const colors = ['#FF6B35','#FFD700','#27AE60','#FF8C42','white'];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = Math.random() * 2 + 's';
+    p.style.animationDuration = (2 + Math.random() * 2) + 's';
+    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.appendChild(p);
+  }
+}
+
+function rateOrder() {
+  alert('⭐⭐⭐⭐⭐\nDanke für deine Bewertung!\nMarco freut sich!');
+}
+
+function restart() {
+  clearInterval(timer);
+  phase = 0;
+  showScreen('s1');
+}
+</script>
+</body>
+</html>
